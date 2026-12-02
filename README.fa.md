@@ -16,7 +16,7 @@ Gemini CLI، Copilot، Aider و…) تغییراتی را که خودتان با
 **شروع سریع:**
 
 ```bash
-pipx install git+https://github.com/mrzroot/dibs@v0.1.1
+pipx install git+https://github.com/mrzroot/dibs@v0.2.0
 cd your-project && dibs init && dibs doctor
 ```
 
@@ -52,9 +52,9 @@ cd your-project && dibs init && dibs doctor
 هنوز در PyPI منتشر نشده است؛ از گیت‌هاب نصب کنید:
 
 ```bash
-pipx install git+https://github.com/mrzroot/dibs@v0.1.1
+pipx install git+https://github.com/mrzroot/dibs@v0.2.0
 # یا
-uv tool install git+https://github.com/mrzroot/dibs@v0.1.1
+uv tool install git+https://github.com/mrzroot/dibs@v0.2.0
 ```
 
 سپس در هر مخزن:

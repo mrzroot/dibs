@@ -23,7 +23,7 @@ aider) from reverting what you changed by hand, and see what is not committed or
 ### ⚡ Quickstart
 
 ```bash
-pipx install git+https://github.com/mrzroot/dibs@v0.1.1
+pipx install git+https://github.com/mrzroot/dibs@v0.2.0
 cd your-project && dibs init && dibs doctor   # wires your agents' hooks, then checks they will run
 ```
 
@@ -53,10 +53,10 @@ The journal lives in `.git/dibs/` (or `.dibs/` outside git). It is never committ
 dibs is not on PyPI yet. Install the command from GitHub:
 
 ```bash
-pipx install git+https://github.com/mrzroot/dibs@v0.1.1
+pipx install git+https://github.com/mrzroot/dibs@v0.2.0
 # or
-uv tool install git+https://github.com/mrzroot/dibs@v0.1.1
-# or the wheel attached to the release
+uv tool install git+https://github.com/mrzroot/dibs@v0.2.0
+# or the wheel attached to the v0.1.1 release
 pip install dibs-0.1.1-py3-none-any.whl
 ```
 

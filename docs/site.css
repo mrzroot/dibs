@@ -128,6 +128,7 @@ html[lang=fa] .meter span{font-family:Vazirmatn;letter-spacing:0;text-transform:
 /* the editor: a textarea over a highlight layer, no wrapping so lines map 1:1 */
 .ed{scroll-margin-top:70px;direction:ltr;display:flex;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);font:var(--fs)/var(--lh) var(--mono);
   color:var(--ed-ink);position:relative;flex:1}
+.ed:focus-within{outline:3px solid var(--stamp);outline-offset:3px}
 .gutter{flex:none;padding:var(--pad) 0;background:var(--gutter);border-right:2px solid var(--ink);user-select:none;min-width:58px}
 .gutter div{height:var(--lh);display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 0 8px;color:var(--gutter-fg);font-size:12px}
 .gutter .tg{font-size:9px;font-weight:700;letter-spacing:.04em;padding:0 4px;line-height:14px;border-radius:2px;visibility:hidden}
@@ -146,7 +147,7 @@ html[lang=fa] .meter span{font-family:Vazirmatn;letter-spacing:0;text-transform:
 @keyframes back{0%{background:var(--ok)}100%{background:var(--you-2)}}
 #ta{position:relative;display:block;border:0;outline:0;resize:none;background:transparent;color:inherit;margin:0;overflow:hidden;
   min-width:100%;caret-color:var(--stamp);z-index:1}
-#ta[readonly]{cursor:progress}
+#ta[readonly]{cursor:default}
 .ghost{position:absolute;top:0;left:0;height:var(--lh);z-index:3;pointer-events:none;opacity:0;transition:transform .12s linear,opacity .2s}
 .ghost.on{opacity:1}
 .ghost i{display:block;width:3px;height:var(--lh);background:var(--ai);box-shadow:0 0 0 2px #fff;animation:blink .8s steps(2) infinite}
@@ -198,6 +199,22 @@ html[lang=fa] .msg .k{font-family:Vazirmatn;letter-spacing:0;text-transform:none
 html[lang=fa] .tg-label b{font-family:Vazirmatn}
 .fix{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--fix-bg);border:2px solid var(--stamp);padding:10px 12px;color:var(--fix-fg)}
 .fix[hidden]{display:none}
+
+.review{padding:0 clamp(14px,3vw,32px) 28px;background:var(--seam);color:var(--on-seam)}
+.review-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;border-top:2px solid var(--seam-mut);padding-top:16px}
+.review h3,.review h4,.review p{margin:0}
+.review h3{font-size:clamp(18px,2.4vw,25px)}
+.review #review-status{font-weight:700;color:var(--you-text)}
+.review .review-key{display:flex;align-items:center;gap:8px;margin:6px 0 12px;color:var(--on-seam2);font-size:14px}
+.review-key-mark{flex:none;width:14px;height:14px;background:var(--stamp);border:1px solid var(--on-seam2)}
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.review-grid section{min-width:0}
+.review-grid h4{margin-bottom:6px;font-size:14px}
+.review-grid pre{margin:0;padding:8px 0;max-height:18rem;overflow:auto;background:var(--ai-panel);color:var(--ai-panel-fg);
+  border:2px solid var(--ai-panel-line);font:13px/1.5 var(--mono);text-align:left}
+.review-grid pre span{display:inline-block;min-width:100%;padding:0 10px}
+.review-grid .review-at-risk{background:var(--stale-bg);color:var(--ai-panel-fg);box-shadow:inset 4px 0 0 var(--stamp)}
+@media(max-width:680px){.review-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- beats ---------- */
 .band-h{margin:0;background:var(--seam);color:var(--on-seam);text-align:center;padding:clamp(34px,5vw,60px) 16px 22px;font:clamp(24px,3.2vw,40px)/1.15 var(--disp);letter-spacing:-.02em}
