@@ -107,7 +107,7 @@ html[data-theme=dark] .pitch .btn:not(.btn-line):not(.btn-stamp),html[data-theme
         <div class="gutter" id="gutter" aria-hidden="true"></div>
         <div class="code" id="code">
           <div class="hl" id="hl" aria-hidden="true"></div>
-          <textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="api.py — editable"></textarea>
+          <textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="api.py code editor"></textarea>
           <div class="ghost" id="ghost" aria-hidden="true"><i></i><span data-i="ghost">agent</span></div>
           <div class="stamp" id="stamp" aria-hidden="true">DIBS</div>
         </div>
@@ -139,12 +139,29 @@ html[data-theme=dark] .pitch .btn:not(.btn-line):not(.btn-stamp),html[data-theme
       <label class="toggle"><input type="checkbox" id="guard" checked><span class="knob"></span><span class="tg-label"><span data-i="guard">dibs guard</span> <b id="guardState">ON</b></span></label>
       <button class="btn btn-line btn-small" id="reset" type="button" data-i="reset">Reset</button>
     </div>
-    <div class="fix" id="fix" hidden>
-      <span data-i="fix_msg">The agent undid your line. dibs still has it in the journal.</span>
+    <div class="fix" id="fix" tabindex="-1" aria-labelledby="fix-message" hidden>
+      <span id="fix-message" data-i="fix_msg">The agent undid your edit. Restore your edit or keep the agent’s version to continue.</span>
       <button class="btn btn-stamp btn-small" id="restore" type="button"><code>dibs restore api.py</code></button>
       <button class="btn btn-line btn-small" id="ack" type="button"><code>dibs ack</code></button>
     </div>
   </div>
+  <section class="review" id="review" aria-labelledby="review-title" hidden>
+    <header class="review-head">
+      <h3 id="review-title" data-i="review_title">Review the attempted write</h3>
+      <p id="review-status" role="status"></p>
+    </header>
+    <p class="review-key"><span class="review-key-mark" aria-hidden="true"></span><span data-i="review_key">Highlighted lines show human additions the write would remove or deletions it would undo.</span></p>
+    <div class="review-grid">
+      <section>
+        <h4 id="review-before-title" data-i="review_before">Working file before the attempt</h4>
+        <pre id="review-before" aria-labelledby="review-before-title" tabindex="0" dir="ltr"></pre>
+      </section>
+      <section>
+        <h4 id="review-proposal-title" data-i="review_proposed">Agent’s proposed file</h4>
+        <pre id="review-proposal" aria-labelledby="review-proposal-title" tabindex="0" dir="ltr"></pre>
+      </section>
+    </div>
+  </section>
 </section>
 
 <section id="beats" class="beats" aria-labelledby="beats-h">
@@ -206,7 +223,7 @@ $ dibs restore api.py
   <div class="seam"></div>
   <div class="side ai">
 <pre class="term term-big" tabindex="0"><span class="c"># install (not on PyPI yet)</span>
-pipx install git+https://github.com/mrzroot/dibs@v0.1.1
+pipx install git+https://github.com/mrzroot/dibs@v0.2.0
 
 <span class="c"># in each repo</span>
 dibs init      <span class="c"># wires your agents' hooks</span>
@@ -218,7 +235,7 @@ dibs status</pre>
 </section>
 
 <!-- mx: latest release (real tag; refreshed from the GitHub API when online) -->
-<section class="mx mx-sec" id="release" aria-labelledby="mx-rel-h"><span class="mx-kick"><span class="mx-live" aria-hidden="true"></span><span lang="en">Latest release</span><span lang="fa">آخرین نسخه</span></span><h2 id="mx-rel-h"><span lang="en">Ready to install</span><span lang="fa">آمادهٔ نصب</span></h2><div class="mx-rel" data-repo="dibs" data-mx><div class="mx-ver" data-mx-ver>v0.2.0</div><div class="mx-meta"><span lang="en">Published <b data-mx-date data-iso="2026-11-26T16:25:00Z" lang="en">2026-11-26</b>. Includes Python wheel.</span><span lang="fa">منتشرشده در <b data-mx-date data-iso="2026-11-26T16:25:00Z" lang="fa">2026-11-26</b>. شامل فایل wheel پایتون.</span></div><div class="mx-btns"><a class="mx-btn p" data-mx-link href="https://github.com/mrzroot/dibs/releases/tag/v0.2.0"><span lang="en">Release notes</span><span lang="fa">یادداشت انتشار</span></a><a class="mx-btn" href="https://github.com/mrzroot/dibs/blob/main/CHANGELOG.md"><span lang="en">Changelog</span><span lang="fa">تغییرات</span></a><a class="mx-btn" href="https://github.com/mrzroot/dibs/releases"><span lang="en">All releases</span><span lang="fa">همهٔ نسخه‌ها</span></a></div></div></section>
+<section class="mx mx-sec" id="release" aria-labelledby="mx-rel-h"><span class="mx-kick"><span class="mx-live" aria-hidden="true"></span><span lang="en">Latest release</span><span lang="fa">آخرین نسخه</span></span><h2 id="mx-rel-h"><span lang="en">Ready to install</span><span lang="fa">آمادهٔ نصب</span></h2><div class="mx-rel" data-repo="dibs" data-mx><div class="mx-ver" data-mx-ver>v0.2.0</div><div class="mx-meta"><span lang="en">Published <b data-mx-date data-iso="2026-11-26T16:25:00Z" lang="en">2026-11-26</b>. Adds the compact <code>dibs summary</code> command.</span><span lang="fa">منتشرشده در <b data-mx-date data-iso="2026-11-26T16:25:00Z" lang="fa">2026-11-26</b>. شامل فرمان خلاصهٔ <code dir="ltr">dibs summary</code>.</span></div><div class="mx-btns"><a class="mx-btn p" data-mx-link href="https://github.com/mrzroot/dibs/releases/tag/v0.2.0"><span lang="en">Release notes</span><span lang="fa">یادداشت انتشار</span></a><a class="mx-btn" href="https://github.com/mrzroot/dibs/blob/main/CHANGELOG.md"><span lang="en">Changelog</span><span lang="fa">تغییرات</span></a><a class="mx-btn" href="https://github.com/mrzroot/dibs/releases"><span lang="en">All releases</span><span lang="fa">همهٔ نسخه‌ها</span></a></div></div></section>
 
 <!-- mx: FAQ (answers from the README) -->
 <section class="mx mx-sec" id="faq" aria-labelledby="mx-faq-h"><span class="mx-kick">FAQ</span><h2 id="mx-faq-h"><span lang="en">Questions people ask</span><span lang="fa">پرسش‌های پرتکرار</span></h2><div class="mx-faq" data-mx><details><summary><span lang="en">Which agents does it work with?</span><span lang="fa">با کدام ایجنت‌ها کار می‌کند؟</span></summary><div class="mx-ans"><span lang="en">Claude Code, Codex, Gemini CLI, Cursor, Copilot and aider, through each agent's own hooks. Run <code>dibs doctor</code> after you upgrade an agent; it checks that the hooks still fire.</span><span lang="fa">Claude Code، Codex، Gemini CLI، Cursor، Copilot و aider، از راه هوک‌های خود هر ایجنت. بعد از به‌روزرسانی هر ایجنت، <code>dibs doctor</code> را اجرا کنید تا مطمئن شوید هوک‌ها هنوز کار می‌کنند.</span></div></details><details><summary><span lang="en">Does my code leave my machine?</span><span lang="fa">کد من از کامپیوترم بیرون می‌رود؟</span></summary><div class="mx-ans"><span lang="en">No. The journal lives in <code>.git/dibs/</code> (or <code>.dibs/</code> outside git). It is never committed and nothing is sent anywhere.</span><span lang="fa">نه. دفتر ثبت در <code>.git/dibs/</code> (یا بیرون از گیت در <code>.dibs/</code>) می‌ماند، هیچ‌وقت کامیت نمی‌شود و چیزی به جایی فرستاده نمی‌شود.</span></div></details><details><summary><span lang="en">What if the agent reverts my line with a shell command?</span><span lang="fa">اگر ایجنت با یک دستور شل خط مرا برگرداند چه؟</span></summary><div class="mx-ans"><span lang="en">dibs checks after every command. A revert done with <code>sed</code>, <code>cat &gt;</code> or a script is reported to the agent, shown in <code>dibs status</code> and stopped at <code>git commit</code>. <code>dibs restore FILE</code> puts back only your lines.</span><span lang="fa">dibs بعد از هر دستور بررسی می‌کند. برگرداندنی که با <code>sed</code>، <code>cat &gt;</code> یا یک اسکریپت انجام شود به ایجنت گزارش می‌شود، در <code>dibs status</code> دیده می‌شود و پشت <code>git commit</code> می‌ماند. <code>dibs restore FILE</code> فقط خط‌های شما را برمی‌گرداند.</span></div></details><details><summary><span lang="en">How is it different from Cursor checkpoints or Claude Code rewind?</span><span lang="fa">چه فرقی با checkpointهای Cursor یا rewind در Claude Code دارد؟</span></summary><div class="mx-ans"><span lang="en">Those roll a whole file back after the damage, inside one tool. dibs tries to stop the revert before it lands, works with six agents, and its restore keeps the agent's other work.</span><span lang="fa">آن‌ها بعد از خرابی، کل فایل را عقب می‌برند و فقط داخل یک ابزار. dibs سعی می‌کند جلوی برگرداندن را پیش از اتفاق بگیرد، با شش ایجنت کار می‌کند و هنگام بازگردانی، بقیهٔ کار ایجنت را نگه می‌دارد.</span></div></details><details><summary><span lang="en">Will it slow my agent down?</span><span lang="fa">ایجنت را کند می‌کند؟</span></summary><div class="mx-ans"><span lang="en">Barely. On a 30,000-file repository <code>dibs init</code> takes about 1.2 s and each hook 0.1–0.4 s. Files over 2 MB and binaries are tracked by hash only.</span><span lang="fa">تقریباً نه. در مخزنی با ۳۰ هزار فایل، <code>dibs init</code> حدود ۱٫۲ ثانیه و هر هوک ۰٫۱ تا ۰٫۴ ثانیه طول می‌کشد. فایل‌های بزرگ‌تر از ۲ مگابایت و فایل‌های باینری فقط با هش دنبال می‌شوند.</span></div></details><details><summary><span lang="en">What does it not catch?</span><span lang="fa">چه چیزی را نمی‌گیرد؟</span></summary><div class="mx-ans"><span lang="en">If you edit a file while an agent's shell command is running, that edit is counted as the agent's. Matching is by whole lines and ignores whitespace, so a line rewritten into something new is not a “revert”.</span><span lang="fa">اگر وقتی دستور شل ایجنت در حال اجراست فایلی را ویرایش کنید، آن تغییر به حساب ایجنت نوشته می‌شود. مقایسه خط‌به‌خط است و فاصله‌ها را نادیده می‌گیرد؛ پس خطی که به چیز تازه‌ای بازنویسی شود «برگرداندن» حساب نمی‌شود.</span></div></details></div></section>

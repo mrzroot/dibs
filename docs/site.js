@@ -18,7 +18,13 @@
     mem_tab: "حافظهٔ ایجنت", pane_ai: "فکر می‌کند api.py این است",
     t_logging: "بگو: «لاگ اضافه کن»", t_retry: "بگو: «تلاش مجدد اضافه کن»", t_types: "بگو: «نوع‌ها را اضافه کن»",
     guard: "نگهبان dibs", reset: "از نو",
-    fix_msg: "ایجنت خط شما را برگرداند. dibs هنوز آن را در دفترش دارد.",
+    fix_msg: "ایجنت ویرایش شما را برگرداند. برای ادامه، ویرایش خود را بازیابی کنید یا نسخهٔ ایجنت را بپذیرید.",
+    review_title: "بازبینی نوشتن پیشنهادی", review_before: "فایل پیش از تلاش ایجنت", review_proposed: "فایل پیشنهادی ایجنت",
+    review_key: "خطوط برجسته، افزوده‌های شما را که از دست می‌رفتند و خطوطی را که حذف کرده بودید و دوباره اضافه می‌شدند نشان می‌دهند.",
+    review_applied: "تغییر ایجنت اعمال شد.", review_preserved: "ویرایش شما حفظ شد.",
+    review_pending: "در انتظار بازیابی یا پذیرش.", review_restored: "ویرایش شما بازیابی شد.", review_accepted: "نسخهٔ ایجنت پذیرفته شد.",
+    editor_label: "ویرایشگر کد api.py", memory_label: "حافظهٔ ایجنت از api.py",
+    log_label: "جلسهٔ ایجنت", tasks_label: "وظایف ایجنت",
     beats_h: "یک نوبت، از دو سوی درز",
     b1y_h: "شما دستی ویرایش می‌کنید", b1y: "بین دو نوبت، <code>timeout=10</code> را به <code>timeout=30</code> تغییر می‌دهید. dibs آن را به نام شما ثبت می‌کند — با خطوط، زمان و فایل.",
     b1a_h: "ایجنت خلاصه می‌گیرد",
@@ -58,10 +64,14 @@
     no_edit_hint: "Tip: change a line by hand first to see dibs step in.",
     copied: "Copied ✓", guard_on: "ON", guard_off: "OFF",
     task_logging: "add logging", task_retry: "add retries", task_types: "add type hints",
+    review_applied: "Agent changes applied.", review_preserved: "Your edit was preserved.",
+    review_pending: "Waiting for restore or acceptance.", review_restored: "Your edit was restored.", review_accepted: "Agent’s version accepted.",
+    editor_label: "api.py code editor", memory_label: "Agent memory of api.py",
+    log_label: "Agent session", tasks_label: "Agent tasks",
   });
   const params = new URLSearchParams(location.search);
   let lang = params.get("lang") === "fa" || params.get("lang") === "en" ? params.get("lang") : null;
-  try { lang = lang || localStorage.getItem("dibs-lang"); } catch (e) { /* storage blocked */ }
+  try { lang = lang || localStorage.getItem("mrz-lang") || localStorage.getItem("dibs-lang"); } catch (e) { /* storage blocked */ }
   if (lang !== "en") lang = "fa"; /* Persian first */
   const t = k => (lang === "fa" ? FA[k] : EN[k]) ?? EN[k] ?? k;
 
@@ -71,6 +81,10 @@
     $$("[data-i]").forEach(el => { const v = t(el.dataset.i); if (v != null) el.innerHTML = v; });
     $("#lang").textContent = lang === "fa" ? "EN" : "فا";
     $("#lang").setAttribute("aria-label", lang === "fa" ? "EN — Switch to English" : "فا — تغییر به فارسی");
+    $("#ta").setAttribute("aria-label", t("editor_label"));
+    $("#mem").setAttribute("aria-label", t("memory_label"));
+    $(".tasks").setAttribute("aria-label", t("tasks_label"));
+    $("#log").setAttribute("aria-label", t("log_label"));
     $("#log").dataset.empty = t("log_empty");
     const heads = $$(".tbl thead th").map(th => th.textContent);
     $$(".tbl tbody tr").forEach(tr => { let c = 0; $$("th,td", tr).forEach(cell => { if (cell.tagName === "TD") cell.dataset.l = cell.colSpan > 1 ? "" : heads[c] || ""; c += cell.colSpan || 1; }); });
@@ -79,8 +93,12 @@
   }
   $("#lang").addEventListener("click", () => {
     lang = lang === "fa" ? "en" : "fa";
-    try { localStorage.setItem("dibs-lang", lang); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("mrz-lang", lang); } catch (e) { /* storage blocked */ }
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
     applyLang(); relabelLog();
+    if (review) $("#review-status").textContent = t(review.outcome);
   });
 
   /* ------------------------------------------------------------------ model */
@@ -127,6 +145,7 @@
   let deleted = new Set();       // normalized lines the human deleted
   let aiNew = new Set();         // lines the agent added in its last write
   let saved = 0, seq = 6, busy = false, pending = null, edited = false;
+  let review = null;
   const done = new Set();
 
   const ta = $("#ta"), hl = $("#hl"), gutter = $("#gutter"), ghost = $("#ghost"), stamp = $("#stamp"), log = $("#log");
@@ -184,6 +203,32 @@
     else { s[0].classList.add("done"); (busy ? s[2] : s[1]).classList.add("on"); if (busy) s[1].classList.add("done"); }
   }
 
+  function showReview(before, proposed, dropped, back, outcome) {
+    function list(lines, atRisk) {
+      const risky = new Set(atRisk.map(norm));
+      const content = document.createDocumentFragment();
+      lines.forEach((line, index) => {
+        const row = document.createElement("span");
+        row.textContent = line || " ";
+        row.classList.toggle("review-at-risk", risky.has(norm(line)));
+        if (index) content.append("\n");
+        content.append(row);
+      });
+      return content;
+    }
+
+    review = { outcome };
+    $("#review-before").replaceChildren(list(before, dropped));
+    $("#review-proposal").replaceChildren(list(proposed, back));
+    $("#review").hidden = false;
+    $("#review-status").textContent = t(outcome);
+  }
+
+  function resolveReview(outcome) {
+    review.outcome = outcome;
+    $("#review-status").textContent = t(outcome);
+  }
+
   /* ------------------------------------------------------------------ log */
   const entries = [];
   function say(kind, key, extra = {}) { entries.push({ kind, key, extra }); drawMsg(entries[entries.length - 1]); }
@@ -214,7 +259,7 @@
       "Keep the human's version and make your change around it. Only if the user explicitly asked to change these lines, run `dibs allow api.py` and retry.";
   }
   function lock(on) {
-    busy = on; ta.readOnly = on;
+    busy = on; ta.readOnly = on || Boolean(pending);
     $$(".task").forEach(b => { b.disabled = on || done.has(b.dataset.task) || !!pending; });
     $("#autoEdit").disabled = on || !!pending; $("#reset").disabled = on;
     steps();
@@ -239,6 +284,7 @@
     say("tool", null, { text: `\u2066Write(api.py)\u2069 — ${t("from_memory")}` });
     if (!mine.size && !deleted.size) say("agent", "no_edit_hint");
     ghost.classList.add("on");
+    let outcome = "review_applied";
     const hitAt = dropped.length ? cur.findIndex(l => norm(l) === norm(dropped[0]))
       : back.length ? Math.max(0, cur.findIndex(l => norm(l) === norm(stale[stale.findIndex(s => deleted.has(norm(s))) - 1] || ""))) : -1;
     if (hitAt < 0) {
@@ -249,6 +295,7 @@
       await sweep(0, hitAt, cur);
       seq++;
       if (guard()) {
+        outcome = "review_preserved";
         ghost.classList.add("hit"); stamp.style.top = `${metrics().pad + hitAt * metrics().lh - 8}px`;
         stamp.classList.remove("on"); void stamp.offsetWidth; stamp.classList.add("on");
         const fx = {}; cur.forEach((l, i) => { if (dropped.some(d => norm(d) === norm(l))) fx[i] = "boom"; }); render(fx);
@@ -261,6 +308,7 @@
         bumpSaved(Math.max(dropped.length, back.length));
         say("ok", "wrote_ok");
       } else {
+        outcome = "review_pending";
         const fx = {}; cur.forEach((l, i) => { if (dropped.some(d => norm(d) === norm(l))) fx[i] = "gone"; }); render(fx);
         await sleep(700);
         await sweep(hitAt, stale.length - 1, stale);
@@ -278,6 +326,8 @@
     }
     ghost.classList.remove("on");
     lock(false);
+    showReview(cur, stale, dropped, back, outcome);
+    if (pending) $("#fix").focus();
   }
   const newLines = (before, after) => { const b = count(before), s = new Set(); after.forEach(l => { if (!b.has(norm(l))) s.add(norm(l)); }); return s; };
   const markLines = (L, which, c) => { const fx = {}; L.forEach((l, i) => { if (which.some(w => norm(w) === norm(l))) fx[i] = c; }); return fx; };
@@ -304,18 +354,19 @@
     say("restore", "restored");
     bumpSaved(p.n);
     $("#fix").hidden = true; lock(false);
+    resolveReview("review_restored");
+    ta.focus();
   });
   $("#ack").addEventListener("click", () => {
     if (!pending) return;
     pending = null; mine = new Set(); deleted = new Set(); track(); render();
     say("ok", "acked"); $("#fix").hidden = true; lock(false);
+    resolveReview("review_accepted");
+    ta.focus();
   });
 
   /* ------------------------------------------------------------------ human input */
   ta.addEventListener("input", () => { edited = true; track(); render(); });
-  ta.addEventListener("keydown", e => {
-    if (e.key === "Tab" && !e.shiftKey && !ta.readOnly) { e.preventDefault(); document.execCommand ? document.execCommand("insertText", false, "    ") : null; }
-  });
   $("#autoEdit").addEventListener("click", async () => {
     if (busy || pending) return;
     const cur = lines();
@@ -346,13 +397,14 @@
   $("#guard").addEventListener("change", () => { $("#guardState").textContent = guard() ? t("guard_on") : t("guard_off"); });
   function reset() {
     mem = V1.slice(); mine = new Set(); deleted = new Set(); aiNew = new Set(); pending = null; edited = false;
+    review = null; $("#review").hidden = true; $("#review-status").textContent = "";
     done.clear(); markDone(); entries.length = 0; log.innerHTML = ""; $("#fix").hidden = true;
     ta.value = V1.join("\n"); render(); lock(false);
   }
   $("#reset").addEventListener("click", reset);
 
   $("#copy").addEventListener("click", async () => {
-    const cmd = "pipx install git+https://github.com/mrzroot/dibs@v0.1.1";
+    const cmd = "pipx install git+https://github.com/mrzroot/dibs@v0.2.0";
     try { await navigator.clipboard.writeText(cmd); } catch (e) {
       const x = document.createElement("textarea"); x.value = cmd; document.body.appendChild(x); x.select();
       try { document.execCommand("copy"); } catch (e2) { /* ignore */ } x.remove();
