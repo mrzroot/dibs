@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="dibs: call dibs on your edits" width="100%">
+<a href="https://mrzroot.github.io/dibs/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="dibs: call dibs on your edits" width="100%"></picture></a>
 
 # dibs
 
