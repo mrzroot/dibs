@@ -7,6 +7,7 @@ from pathlib import Path
 from conftest import edit, git
 
 from dibs.cli import main
+from dibs.core import Dibs
 
 import sysconfig
 
@@ -67,6 +68,31 @@ def test_precommit_blocks_reverted_human_lines(repo):
     git(repo, "add", "app.py")
     r = subprocess.run(["git", "commit", "-qm", "agent work"], cwd=repo, capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr
+
+
+def test_status_oneline_is_quiet_when_synced_and_does_not_initialize(repo, capsys):
+    git(repo, "remote", "add", "origin", str(repo.parent / "offline.git"))
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    git(repo, "branch", "--set-upstream-to=origin/main")
+    assert main(["status", "--oneline"]) == 0
+    assert capsys.readouterr().out == ""
+    assert not (repo / ".git" / "dibs").exists()
+
+    git(repo, "commit", "--allow-empty", "-qm", "local")
+    assert main(["status", "--oneline"]) == 0
+    assert capsys.readouterr().out == "dibs: 1 unpushed\n"
+
+
+def test_status_oneline_combines_reverts_and_unpushed_without_upstream(repo, capsys):
+    d = Dibs()
+    d.ensure()
+    edit(repo / "app.py", "timeout = 10", "timeout = 30")
+    d.turn_start("codex")
+    edit(repo / "app.py", "timeout = 30", "timeout = 10")
+    d.touch("codex", None)
+
+    assert main(["status", "--oneline"]) == 0
+    assert capsys.readouterr().out == "dibs: 1 reverted · 1 unpushed\n"
 
 
 def test_status_log_blame_json(repo):
