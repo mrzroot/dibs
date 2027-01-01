@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from . import __version__
 from .core import Dibs, ago
-from .repo import AGENTS, HUMANISH, Repo
+from .repo import AGENTS, HUMANISH, Repo, git_out
 from .sync import sync_status
 
 USE_COLOR = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
@@ -90,6 +90,23 @@ def _print_sync(s: dict) -> None:
 
 def cmd_status(a: argparse.Namespace) -> int:
     d = Dibs()
+    if a.oneline:
+        # Shell prompts should not initialize dibs, scan the tree or walk every branch.
+        parts = []
+        reverted = len(d.pending_reverts())
+        if reverted:
+            parts.append(f"{reverted} reverted")
+        if d.repo.is_git:
+            count = git_out(["rev-list", "--count", "@{u}..HEAD"], d.repo.root)
+            if count is None:  # No upstream: count commits on no remote.
+                count = git_out(["rev-list", "--count", "HEAD", "--not", "--remotes"], d.repo.root)
+            unpushed = int(count or 0)
+            if unpushed:
+                parts.append(f"{unpushed} unpushed")
+        if parts:
+            print("dibs: " + " · ".join(parts))
+        return 0
+
     d.ensure()
     st0 = d.load_state()
     d.record(d._pending_actor(st0, None))
@@ -490,7 +507,9 @@ def parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("status", help="sync state, agents, reverted lines, recent changes")
     s.add_argument("-n", type=int, default=8)
-    s.add_argument("--json", action="store_true")
+    output = s.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true")
+    output.add_argument("--oneline", action="store_true", help="show pending reverts and unpushed commits for shell prompts")
     s.set_defaults(fn=cmd_status)
 
     s = sub.add_parser("sync", help="what is uncommitted, unpushed or on no remote")

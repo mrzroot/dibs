@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added `dibs status --oneline` for shell prompts. It reports pending reverts and unpushed commits using local data and stays silent when both counts are zero.
+
 ## v0.2.0 (2026-11-26)
 
 - Added `dibs summary [--json]` for compact human/agent handoff reporting (event counts by actor, unseen human files per agent, pending reverts, and sync warning counts).

@@ -118,6 +118,7 @@ to change these lines, run `dibs allow api.py` and retry.
 ```text
 dibs init [--agents a,b | --all] [--no-git-hook] [--no-agents-md] [--command CMD]
 dibs status [--json]             sync state, agents, reverted lines, recent changes
+dibs status --oneline            pending reverts and unpushed commits for prompts (no fetch, silent if none)
 dibs sync [--fetch] [--strict]   uncommitted / unpushed / no remote
 dibs log [-n N] [--actor A] [--path P] [--diff] [--json]
 dibs blame FILE [--json]         who last wrote each line (human or which agent)
